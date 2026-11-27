@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 partial class BytecodeDebugAdapterBase
 {

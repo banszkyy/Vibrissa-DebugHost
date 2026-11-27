@@ -3,16 +3,18 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.IO;
 using System.Text;
-using LanguageCore;
-using LanguageCore.Bytecode.Generator;
-using LanguageCore.Compiler;
-using LanguageCore.Runtime;
-using LanguageCore.Workspaces;
+using Vibrissa;
+using Vibrissa.Generators.Bytecode;
+using Vibrissa.Compiler;
+using Vibrissa.Runtime;
+using Vibrissa.Workspaces;
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol;
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages;
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Utilities;
+using Vibrissa.Source;
+using Vibrissa.Runtime.Bytecode;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 partial class BytecodeDebugAdapter
 {
@@ -43,7 +45,7 @@ partial class BytecodeDebugAdapter
         StopOnEntry = arguments.ConfigurationProperties.GetValueAsBool("stopOnEntry") ?? false;
         if (arguments.ConfigurationProperties.GetValueAsBool("profile") ?? false)
         {
-            Profiler = new LanguageCore.Profiling.GoogleProfiler(DebugInformation);
+            Profiler = new Vibrissa.Profiling.GoogleProfiler(DebugInformation);
             ProfilerTick = 0;
         }
 

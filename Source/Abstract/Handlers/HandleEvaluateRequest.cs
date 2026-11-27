@@ -5,13 +5,16 @@ using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text;
-using LanguageCore;
-using LanguageCore.Bytecode.Generator;
-using LanguageCore.Compiler;
-using LanguageCore.Runtime;
+using Vibrissa;
+using Vibrissa.Generators.Bytecode;
+using Vibrissa.Compiler;
+using Vibrissa.Runtime;
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages;
+using Vibrissa.Source;
+using Vibrissa.Runtime.Debug;
+using Vibrissa.Runtime.Bytecode;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 partial class BytecodeDebugAdapterBase
 {

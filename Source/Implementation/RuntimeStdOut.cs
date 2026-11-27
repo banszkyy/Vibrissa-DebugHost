@@ -1,11 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
-using LanguageCore;
-using LanguageCore.Runtime;
+using Vibrissa;
+using Vibrissa.Runtime;
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages;
+using Vibrissa.Runtime.Bytecode;
+using Vibrissa.Runtime.Debug;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 partial class BytecodeDebugAdapter
 {

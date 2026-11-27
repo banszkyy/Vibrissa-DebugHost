@@ -3,7 +3,7 @@ using System.IO;
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol;
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 partial class BytecodeDebugAdapter
 {
@@ -16,7 +16,7 @@ partial class BytecodeDebugAdapter
     bool StartProfiling()
     {
         if (Profiler is not null) return false;
-        Profiler = new LanguageCore.Profiling.GoogleProfiler(DebugInformation);
+        Profiler = new Vibrissa.Profiling.GoogleProfiler(DebugInformation);
         ProfilerTick = 0;
         return true;
     }

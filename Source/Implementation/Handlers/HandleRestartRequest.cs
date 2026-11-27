@@ -1,7 +1,8 @@
-using LanguageCore.Runtime;
+using Vibrissa.Runtime;
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages;
+using Vibrissa.Runtime.Bytecode;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 partial class BytecodeDebugAdapter
 {

@@ -5,15 +5,18 @@ using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Threading;
-using LanguageCore;
-using LanguageCore.Bytecode.Generator;
-using LanguageCore.Compiler;
-using LanguageCore.Parser;
-using LanguageCore.Runtime;
+using Vibrissa;
+using Vibrissa.Generators.Bytecode;
+using Vibrissa.Compiler;
+using Vibrissa.Parsing;
+using Vibrissa.Runtime;
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol;
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages;
+using Vibrissa.Runtime.Bytecode;
+using Vibrissa.Runtime.Debug;
+using Vibrissa.Parsing.AST;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 public abstract partial class BytecodeDebugAdapterBase : DebugAdapterBase
 {
@@ -224,7 +227,7 @@ public abstract partial class BytecodeDebugAdapterBase : DebugAdapterBase
     }
 
     protected static string? GetInternalType(GeneralType type) => type is AliasType aliasType
-        && aliasType.Definition.Definition.Attributes.TryGetAttribute(AttributeConstants.InternalType, out AttributeUsage? attribute)
+        && aliasType.Definition.Definition.Attributes.TryGetAttribute(AttributeConstants.InternalType, out AttributeDecorator? attribute)
         && attribute.TryGetValue(out string? internalType)
         ? internalType
         : null;
@@ -254,6 +257,8 @@ public abstract partial class BytecodeDebugAdapterBase : DebugAdapterBase
 
                 switch (type.FinalValue)
                 {
+                    case UnknownType v:
+                        throw new InvalidOperationException();
                     case BuiltinType v:
                         if (internalType == InternalTypes.Boolean && TryGetInteger(address, memory, type, out int integer))
                         {
@@ -575,13 +580,13 @@ public abstract partial class BytecodeDebugAdapterBase : DebugAdapterBase
         }
     }
 
-    protected virtual Source ToSource(Uri uri) => new()
+    protected virtual Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages.Source ToSource(Uri uri) => new()
     {
         Name = Path.GetFileName(uri.ToString()),
         Path = uri.ToString(),
     };
 
-    protected virtual Uri ToUri(Source source) =>
+    protected virtual Uri ToUri(Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages.Source source) =>
         source.Path.Contains("//:")
         ? new Uri(source.Path)
         : new Uri($"file://{source.Path}");

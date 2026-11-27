@@ -3,14 +3,15 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Linq;
-using LanguageCore;
-using LanguageCore.Bytecode.Generator;
-using LanguageCore.Compiler;
-using LanguageCore.Parser;
-using LanguageCore.Parser.Statements;
+using Vibrissa;
+using Vibrissa.Generators.Bytecode;
+using Vibrissa.Compiler;
+using Vibrissa.Parsing;
+using Vibrissa.Parsing.AST;
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages;
+using Vibrissa.Source;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 partial class BytecodeDebugAdapterBase
 {
@@ -34,7 +35,7 @@ partial class BytecodeDebugAdapterBase
             {
                 ExternalFunctions = Compiled.ExternalFunctions,
                 AdditionalImports = ImmutableArray<string>.Empty,
-                ExternalConstants = ImmutableArray<LanguageCore.Runtime.ExternalConstant>.Empty,
+                ExternalConstants = ImmutableArray<Vibrissa.Runtime.Bytecode.ExternalConstant>.Empty,
                 SourceProviders = ImmutableArray<ISourceProvider>.Empty,
                 IsExpression = true,
                 ExpressionVariables = variables.ToImmutableArray(),

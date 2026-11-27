@@ -1,7 +1,7 @@
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages;
 using Newtonsoft.Json;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 public class DebugLogEvent : DebugEvent
 {

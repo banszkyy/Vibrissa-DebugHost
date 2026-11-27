@@ -4,13 +4,15 @@ using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Text;
 using System.Threading;
-using LanguageCore;
-using LanguageCore.Compiler;
-using LanguageCore.Runtime;
+using Vibrissa;
+using Vibrissa.Compiler;
+using Vibrissa.Runtime;
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages;
 using SysThread = System.Threading.Thread;
+using Vibrissa.Runtime.Bytecode;
+using Vibrissa.Runtime.Debug;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 public class StopContext
 {
@@ -31,7 +33,7 @@ partial class BytecodeDebugAdapter
     StopReason? StopReason;
     int Time;
     bool StopOnEntry;
-    LanguageCore.Profiling.Profiler? Profiler;
+    Vibrissa.Profiling.Profiler? Profiler;
     ulong ProfilerTick;
 
     void RuntimeImpl()

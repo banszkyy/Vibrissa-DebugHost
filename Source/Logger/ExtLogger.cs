@@ -1,6 +1,6 @@
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 public class ExtLogger : Logger
 {

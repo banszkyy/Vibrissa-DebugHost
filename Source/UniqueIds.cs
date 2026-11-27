@@ -1,6 +1,6 @@
 using System.Threading;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 public struct UniqueIds
 {

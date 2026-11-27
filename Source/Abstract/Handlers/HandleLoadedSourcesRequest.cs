@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 partial class BytecodeDebugAdapterBase
 {
@@ -10,7 +10,7 @@ partial class BytecodeDebugAdapterBase
     {
         Log.Trace($"[Handler] LoadedSources");
 
-        List<Source> result = new();
+        List<Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages.Source> result = new();
 
         foreach ((_, Uri file) in Compiled.RawStatements)
         {

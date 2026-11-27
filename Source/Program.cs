@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 static class Program
 {

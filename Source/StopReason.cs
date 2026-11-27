@@ -1,7 +1,7 @@
-using LanguageCore.Runtime;
+using Vibrissa.Runtime;
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 public abstract class StopReason
 {

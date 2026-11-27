@@ -1,12 +1,15 @@
 using System.Collections.Generic;
 using System.Diagnostics;
-using LanguageCore;
-using LanguageCore.Bytecode.Generator;
-using LanguageCore.Compiler;
-using LanguageCore.Runtime;
+using Vibrissa;
+using Vibrissa.Generators.Bytecode;
+using Vibrissa.Compiler;
+using Vibrissa.Runtime;
 using Microsoft.VisualStudio.Shared.VSCodeDebugProtocol.Messages;
+using Vibrissa.Runtime.Debug;
+using Vibrissa.Runtime.Bytecode;
+using System;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 partial class BytecodeDebugAdapterBase
 {
@@ -76,6 +79,8 @@ partial class BytecodeDebugAdapterBase
                 if (indirectVariable.Id != arguments.VariablesReference) continue;
                 switch (indirectVariable.Type.FinalValue)
                 {
+                    case UnknownType:
+                        throw new InvalidOperationException();
                     case BuiltinType:
                     case PointerType:
                     case ReferenceType:

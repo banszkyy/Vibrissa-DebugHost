@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Collections.Immutable;
 using System.Diagnostics.CodeAnalysis;
 
-namespace DebugServer;
+namespace Vibrissa.DebugHost;
 
 public static class Utils
 {
