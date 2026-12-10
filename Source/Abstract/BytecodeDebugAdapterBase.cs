@@ -81,12 +81,14 @@ public abstract partial class BytecodeDebugAdapterBase : DebugAdapterBase
         public readonly int Id;
         public readonly FetchedScopeKind Kind;
         public readonly ImmutableArray<FetchedVariable> Variables;
+        public readonly SourceCodeLocation Location;
 
-        public FetchedScope(int id, FetchedScopeKind kind, ImmutableArray<FetchedVariable> variables)
+        public FetchedScope(int id, FetchedScopeKind kind, ImmutableArray<FetchedVariable> variables, SourceCodeLocation location)
         {
             Id = id;
             Kind = kind;
             Variables = variables;
+            Location = location;
         }
     }
 
@@ -495,12 +497,18 @@ public abstract partial class BytecodeDebugAdapterBase : DebugAdapterBase
             List<FetchedVariable> arguments = new();
             List<FetchedVariable> internals = new();
             List<FetchedVariable> returnValue = new();
+            SourceCodeLocation sourceCodeLocation = default;
 
             foreach (ScopeInformation scope in _scopes)
             {
                 foreach (StackElementInformation item in scope.Stack)
                 {
                     if (item.Valid != 0 && !item.Valid.Contains(Processor.Registers.CodePointer)) continue;
+                    if (sourceCodeLocation.Equals(default))
+                    {
+                        sourceCodeLocation = scope.Location;
+                    }
+
                     //Log.Trace($"{item.Type} {item.Identifier}");
                     (item.Kind switch
                     {
@@ -528,7 +536,8 @@ public abstract partial class BytecodeDebugAdapterBase : DebugAdapterBase
                 frameScopes.Add(new FetchedScope(
                     CurrentUniqueIds.Next(),
                     FetchedScopeKind.Locals,
-                    locals.ToImmutableArray()
+                    locals.ToImmutableArray(),
+                    sourceCodeLocation
                 ));
             }
 
@@ -537,7 +546,8 @@ public abstract partial class BytecodeDebugAdapterBase : DebugAdapterBase
                 frameScopes.Add(new FetchedScope(
                     CurrentUniqueIds.Next(),
                     FetchedScopeKind.Arguments,
-                    arguments.ToImmutableArray()
+                    arguments.ToImmutableArray(),
+                    sourceCodeLocation
                 ));
             }
 
@@ -546,7 +556,8 @@ public abstract partial class BytecodeDebugAdapterBase : DebugAdapterBase
                 frameScopes.Add(new FetchedScope(
                     CurrentUniqueIds.Next(),
                     FetchedScopeKind.Globals,
-                    globals.ToImmutableArray()
+                    globals.ToImmutableArray(),
+                    sourceCodeLocation
                 ));
             }
 
@@ -565,7 +576,8 @@ public abstract partial class BytecodeDebugAdapterBase : DebugAdapterBase
                 frameScopes.Add(new FetchedScope(
                     CurrentUniqueIds.Next(),
                     FetchedScopeKind.Internals,
-                    internals.ToImmutableArray()
+                    internals.ToImmutableArray(),
+                    sourceCodeLocation
                 ));
             }
 

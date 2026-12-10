@@ -71,6 +71,8 @@ partial class BytecodeDebugAdapter
         }
         diagnostics.Clear();
 
+        Log.Trace($"AdditionalImports:\n{string.Join('\n', config.AdditionalImports)}\nExtraDirectories:\n{string.Join('\n', config.ExtraDirectories)}");
+
         Log.Trace($"Compiling code");
         try
         {

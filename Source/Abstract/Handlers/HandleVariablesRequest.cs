@@ -25,15 +25,15 @@ partial class BytecodeDebugAdapterBase
         {
             if (arguments.VariablesReference == int.MaxValue)
             {
-                result.Add(new Variable("EBP", Processor.Registers.BasePointer.ToString(), 0));
-                result.Add(new Variable("ESP", Processor.Registers.StackPointer.ToString(), 0));
-                result.Add(new Variable("ECP", Processor.Registers.CodePointer.ToString(), 0));
-                result.Add(new Variable("FLAGS", Processor.Registers.Flags.ToString(), 0));
-                result.Add(new Variable("EAX", Processor.Registers.EAX.ToString(), 0));
-                result.Add(new Variable("EBX", Processor.Registers.EBX.ToString(), 0));
-                result.Add(new Variable("ECX", Processor.Registers.ECX.ToString(), 0));
-                result.Add(new Variable("EDX", Processor.Registers.EDX.ToString(), 0));
-                result.Add(new Variable("MEow", Processor.Registers.MEow.ToString(), 0));
+                result.Add(new Variable("Base Pointer", Processor.Registers.BasePointer.ToString(), 0));
+                result.Add(new Variable("Stack Pointer", Processor.Registers.StackPointer.ToString(), 0));
+                result.Add(new Variable("Code Pointer", Processor.Registers.CodePointer.ToString(), 0));
+                result.Add(new Variable("Meow", Processor.Registers.MEow.ToString(), 0));
+                result.Add(new Variable("Flags", Processor.Registers.Flags.ToString(), 0));
+                result.Add(new Variable("A", Processor.Registers.EAX.ToString(), 0));
+                result.Add(new Variable("B", Processor.Registers.EBX.ToString(), 0));
+                result.Add(new Variable("C", Processor.Registers.ECX.ToString(), 0));
+                result.Add(new Variable("D", Processor.Registers.EDX.ToString(), 0));
             }
 
             foreach (FetchedFrame frame in StackFrames)
@@ -50,6 +50,7 @@ partial class BytecodeDebugAdapterBase
                             if (frame.GlobalVariablesAddress.HasValue)
                             {
                                 int _v = frame.GlobalVariablesAddress.Value.Value.AbsoluteAddress(frame.Raw.BasePointer, Processor.StackStart);
+                                if (_v < 0 || _v + sizeof(int) >= Processor.Memory.Length) continue;
                                 int o = Processor.Memory.Get<int>(_v);
                                 address = new Range<int>(variable.Value.Address + o, variable.Value.Address + variable.Value.Size + o);
                             }

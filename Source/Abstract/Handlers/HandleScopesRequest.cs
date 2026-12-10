@@ -19,15 +19,15 @@ partial class BytecodeDebugAdapterBase
                 FetchedFrame item = StackFrames[i];
                 if (item.Id != arguments.FrameId) continue;
                 List<Scope> result = new();
-                //if (i == 0)
-                //{
-                //    result.Add(new Scope()
-                //    {
-                //        Name = "Registers",
-                //        PresentationHint = Scope.PresentationHintValue.Registers,
-                //        VariablesReference = int.MaxValue,
-                //    });
-                //}
+                if (i == 0)
+                {
+                    result.Add(new Scope()
+                    {
+                        Name = "Registers",
+                        PresentationHint = Scope.PresentationHintValue.Registers,
+                        VariablesReference = int.MaxValue,
+                    });
+                }
                 foreach (FetchedScope scope in item.Scopes)
                 {
                     (string name, Scope.PresentationHintValue presentationHint) = scope.Kind switch
@@ -45,6 +45,11 @@ partial class BytecodeDebugAdapterBase
                         Name = name,
                         PresentationHint = presentationHint,
                         VariablesReference = scope.Id,
+                        Source = ToSource(scope.Location.Location.File),
+                        //Line = LineToClient(scope.Location.Location.Position.Range.Start.Line),
+                        //Column = ColumnToClient(scope.Location.Location.Position.Range.Start.Character),
+                        //EndLine = LineToClient(scope.Location.Location.Position.Range.End.Line),
+                        //EndColumn = ColumnToClient(scope.Location.Location.Position.Range.End.Character),
                     });
                 }
                 return new ScopesResponse(result);

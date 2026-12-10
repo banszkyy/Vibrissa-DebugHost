@@ -30,8 +30,8 @@ partial class BytecodeDebugAdapterBase
                         Column = LineToClient(location.Location.Position.Range.Start.Character),
                         EndColumn = LineToClient(location.Location.Position.Range.End.Character),
                         Source = ToSource(location.Location.File),
-                        InstructionPointerReference = location.Instructions.Start.ToString(),
-                        PresentationHint = StackFrame.PresentationHintValue.Normal,
+                        InstructionPointerReference = frame.Raw.InstructionPointer.ToString(),
+                        PresentationHint = frame.Function.IsValid ? StackFrame.PresentationHintValue.Normal : StackFrame.PresentationHintValue.Subtle,
                     });
                 }
                 else if (frame.Function.IsValid && frame.Function.File is not null)
@@ -45,7 +45,7 @@ partial class BytecodeDebugAdapterBase
                         Column = LineToClient(frame.Function.SourcePosition.Range.Start.Character),
                         EndColumn = LineToClient(frame.Function.SourcePosition.Range.End.Character),
                         Source = frame.Function.File is null ? null : ToSource(frame.Function.File),
-                        InstructionPointerReference = location.Instructions.Start.ToString(),
+                        InstructionPointerReference = frame.Raw.InstructionPointer.ToString(),
                         PresentationHint = StackFrame.PresentationHintValue.Normal,
                     });
                 }
