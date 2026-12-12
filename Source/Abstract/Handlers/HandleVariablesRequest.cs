@@ -82,7 +82,9 @@ partial class BytecodeDebugAdapterBase
                 {
                     case UnknownType:
                         throw new InvalidOperationException();
-                    case BuiltinType:
+                    case AnyType:
+                    case VoidType:
+                    case PrimitiveType:
                     case PointerType:
                     case ReferenceType:
                     {

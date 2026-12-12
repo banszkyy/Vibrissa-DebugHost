@@ -159,33 +159,31 @@ public abstract partial class BytecodeDebugAdapterBase : DebugAdapterBase
     protected static bool TryGetInteger(Range<int> address, ReadOnlySpan<byte> memory, GeneralType type, out int integer)
     {
         integer = default;
-        if (type.FinalValue is not BuiltinType builtinType) return false;
+        if (type.FinalValue is not PrimitiveType primitiveType) return false;
 
-        switch (builtinType.Type)
+        switch (primitiveType.Type)
         {
-            case BasicType.U8:
+            case PrimitiveTypeKind.U8:
                 integer = memory.Get<byte>(address.Start);
                 return true;
-            case BasicType.I8:
+            case PrimitiveTypeKind.I8:
                 integer = memory.Get<sbyte>(address.Start);
                 return true;
-            case BasicType.U16:
+            case PrimitiveTypeKind.U16:
                 integer = memory.Get<ushort>(address.Start);
                 return true;
-            case BasicType.I16:
+            case PrimitiveTypeKind.I16:
                 integer = memory.Get<short>(address.Start);
                 return true;
-            case BasicType.U32:
+            case PrimitiveTypeKind.U32:
                 integer = (int)memory.Get<uint>(address.Start);
                 return true;
-            case BasicType.I32:
+            case PrimitiveTypeKind.I32:
                 integer = memory.Get<int>(address.Start);
                 return true;
-            case BasicType.Void:
-            case BasicType.Any:
-            case BasicType.U64:
-            case BasicType.I64:
-            case BasicType.F32:
+            case PrimitiveTypeKind.U64:
+            case PrimitiveTypeKind.I64:
+            case PrimitiveTypeKind.F32:
             default:
                 return false;
         }
@@ -194,35 +192,33 @@ public abstract partial class BytecodeDebugAdapterBase : DebugAdapterBase
     protected static bool TryGetValue(Range<int> address, ReadOnlySpan<byte> memory, GeneralType type, out CompiledValue value)
     {
         value = CompiledValue.Null;
-        if (type.FinalValue is not BuiltinType builtinType) return false;
+        if (type.FinalValue is not PrimitiveType primitiveType) return false;
 
-        switch (builtinType.Type)
+        switch (primitiveType.Type)
         {
-            case BasicType.U8:
+            case PrimitiveTypeKind.U8:
                 value = new(memory.Get<byte>(address.Start));
                 return true;
-            case BasicType.I8:
+            case PrimitiveTypeKind.I8:
                 value = new(memory.Get<sbyte>(address.Start));
                 return true;
-            case BasicType.U16:
+            case PrimitiveTypeKind.U16:
                 value = new(memory.Get<ushort>(address.Start));
                 return true;
-            case BasicType.I16:
+            case PrimitiveTypeKind.I16:
                 value = new(memory.Get<short>(address.Start));
                 return true;
-            case BasicType.U32:
+            case PrimitiveTypeKind.U32:
                 value = new((int)memory.Get<uint>(address.Start));
                 return true;
-            case BasicType.I32:
+            case PrimitiveTypeKind.I32:
                 value = new(memory.Get<int>(address.Start));
                 return true;
-            case BasicType.F32:
+            case PrimitiveTypeKind.F32:
                 value = new(memory.Get<float>(address.Start));
                 return true;
-            case BasicType.U64:
-            case BasicType.I64:
-            case BasicType.Void:
-            case BasicType.Any:
+            case PrimitiveTypeKind.U64:
+            case PrimitiveTypeKind.I64:
             default:
                 return false;
         }
@@ -261,7 +257,13 @@ public abstract partial class BytecodeDebugAdapterBase : DebugAdapterBase
                 {
                     case UnknownType v:
                         throw new InvalidOperationException();
-                    case BuiltinType v:
+                    case AnyType:
+                        variable.Value = "?";
+                        break;
+                    case VoidType:
+                        variable.Value = "void";
+                        break;
+                    case PrimitiveType v:
                         if (internalType == InternalTypes.Boolean && TryGetInteger(address, memory, type, out int integer))
                         {
                             variable.Value = integer == 0 ? "false" : "true";
@@ -275,18 +277,16 @@ public abstract partial class BytecodeDebugAdapterBase : DebugAdapterBase
 
                         variable.Value = v.Type switch
                         {
-                            BasicType.Void => "void",
-                            BasicType.Any => "?",
-                            BasicType.U8 => memory.Get<byte>(address.Start).ToString(),
-                            BasicType.I8 => memory.Get<sbyte>(address.Start).ToString(),
-                            BasicType.U16 => memory.Get<ushort>(address.Start).ToString(),
-                            BasicType.I16 => memory.Get<short>(address.Start).ToString(),
-                            BasicType.U32 => memory.Get<uint>(address.Start).ToString(),
-                            BasicType.I32 => memory.Get<int>(address.Start).ToString(),
-                            BasicType.U64 => memory.Get<ulong>(address.Start).ToString(),
-                            BasicType.I64 => memory.Get<long>(address.Start).ToString(),
-                            BasicType.F32 => memory.Get<float>(address.Start).ToString(),
-                            _ => throw new UnreachableException(),
+                            PrimitiveTypeKind.U8 => memory.Get<byte>(address.Start).ToString(),
+                            PrimitiveTypeKind.I8 => memory.Get<sbyte>(address.Start).ToString(),
+                            PrimitiveTypeKind.U16 => memory.Get<ushort>(address.Start).ToString(),
+                            PrimitiveTypeKind.I16 => memory.Get<short>(address.Start).ToString(),
+                            PrimitiveTypeKind.U32 => memory.Get<uint>(address.Start).ToString(),
+                            PrimitiveTypeKind.I32 => memory.Get<int>(address.Start).ToString(),
+                            PrimitiveTypeKind.U64 => memory.Get<ulong>(address.Start).ToString(),
+                            PrimitiveTypeKind.I64 => memory.Get<long>(address.Start).ToString(),
+                            PrimitiveTypeKind.F32 => memory.Get<float>(address.Start).ToString(),
+                            _ => throw new UnreachableException(v.Type.ToString()),
                         };
                         break;
                     case IReferenceType v:

@@ -122,7 +122,7 @@ partial class BytecodeDebugAdapterBase
             return false;
         }
 
-        resultType = compiled.Statements[0] is CompiledExpression v && v.SaveValue ? v.Type : BuiltinType.Void;
+        resultType = compiled.Statements[0] is CompiledExpression v && v.SaveValue ? v.Type : VoidType.Void;
 
         //Log.WriteLine($"{compiled.Statements[0].GetType().Name} {compiled.Statements[0]}");
 
@@ -197,41 +197,44 @@ partial class BytecodeDebugAdapterBase
 
             switch (resultType.FinalValue)
             {
-                case BuiltinType w:
+                case VoidType:
+                    diagnostics.Add(DiagnosticAt.Error($"Cannot convert void type to boolean", compiled.Statements[0]));
+                    return false;
+                case AnyType:
+                    diagnostics.Add(DiagnosticAt.Error($"Cannot convert any type to boolean", compiled.Statements[0]));
+                    return false;
+                case PrimitiveType w:
                     switch (w.Type)
                     {
-                        case BasicType.U8:
+                        case PrimitiveTypeKind.U8:
                             result = m.Get<byte>(resultAddress) != 0;
                             return true;
-                        case BasicType.I8:
+                        case PrimitiveTypeKind.I8:
                             result = m.Get<sbyte>(resultAddress) != 0;
                             return true;
-                        case BasicType.U16:
+                        case PrimitiveTypeKind.U16:
                             result = m.Get<ushort>(resultAddress) != 0;
                             return true;
-                        case BasicType.I16:
+                        case PrimitiveTypeKind.I16:
                             result = m.Get<short>(resultAddress) != 0;
                             return true;
-                        case BasicType.U32:
+                        case PrimitiveTypeKind.U32:
                             result = m.Get<uint>(resultAddress) != 0;
                             return true;
-                        case BasicType.I32:
+                        case PrimitiveTypeKind.I32:
                             result = m.Get<int>(resultAddress) != 0;
                             return true;
-                        case BasicType.U64:
+                        case PrimitiveTypeKind.U64:
                             result = m.Get<ulong>(resultAddress) != 0;
                             return true;
-                        case BasicType.I64:
+                        case PrimitiveTypeKind.I64:
                             result = m.Get<long>(resultAddress) != 0;
                             return true;
-                        case BasicType.F32:
+                        case PrimitiveTypeKind.F32:
                             result = m.Get<float>(resultAddress) != 0;
                             return true;
-                        case BasicType.Void:
-                        case BasicType.Any:
                         default:
-                            diagnostics.Add(DiagnosticAt.Error($"Cannot convert a value of type {resultType.FinalValue} to boolean", compiled.Statements[0]));
-                            return false;
+                            throw new UnreachableException(w.Type.ToString());
                     }
                 case PointerType:
                 case ReferenceType:
@@ -279,64 +282,64 @@ partial class BytecodeDebugAdapterBase
 
             return resultType.FinalValue switch
             {
-                BuiltinType w => w.Type switch
+                VoidType => new EvaluateResponse()
                 {
-                    BasicType.Void => new EvaluateResponse()
-                    {
-                        Result = "void",
-                        Type = resultType.ToString(),
-                    },
-                    BasicType.Any => new EvaluateResponse()
-                    {
-                        Result = "?",
-                        Type = resultType.ToString(),
-                    },
-                    BasicType.U8 => new EvaluateResponse()
+                    Result = "void",
+                    Type = resultType.ToString(),
+                },
+                AnyType => new EvaluateResponse()
+                {
+                    Result = "?",
+                    Type = resultType.ToString(),
+                },
+                PrimitiveType w => w.Type switch
+                {
+                    PrimitiveTypeKind.U8 => new EvaluateResponse()
                     {
                         Result = m.Get<byte>(resultAddress).ToString(),
                         Type = resultType.ToString(),
                     },
-                    BasicType.I8 => new EvaluateResponse()
+                    PrimitiveTypeKind.I8 => new EvaluateResponse()
                     {
                         Result = m.Get<sbyte>(resultAddress).ToString(),
                         Type = resultType.ToString(),
                     },
-                    BasicType.U16 => new EvaluateResponse()
+                    PrimitiveTypeKind.U16 => new EvaluateResponse()
                     {
                         Result = m.Get<ushort>(resultAddress).ToString(),
                         Type = resultType.ToString(),
                     },
-                    BasicType.I16 => new EvaluateResponse()
+                    PrimitiveTypeKind.I16 => new EvaluateResponse()
                     {
                         Result = m.Get<short>(resultAddress).ToString(),
                         Type = resultType.ToString(),
                     },
-                    BasicType.U32 => new EvaluateResponse()
+                    PrimitiveTypeKind.U32 => new EvaluateResponse()
                     {
                         Result = m.Get<uint>(resultAddress).ToString(),
                         Type = resultType.ToString(),
                     },
-                    BasicType.I32 => new EvaluateResponse()
+                    PrimitiveTypeKind.I32 => new EvaluateResponse()
                     {
                         Result = m.Get<int>(resultAddress).ToString(),
                         Type = resultType.ToString(),
                     },
-                    BasicType.U64 => new EvaluateResponse()
+                    PrimitiveTypeKind.U64 => new EvaluateResponse()
                     {
                         Result = m.Get<ulong>(resultAddress).ToString(),
                         Type = resultType.ToString(),
                     },
-                    BasicType.I64 => new EvaluateResponse()
+                    PrimitiveTypeKind.I64 => new EvaluateResponse()
                     {
                         Result = m.Get<long>(resultAddress).ToString(),
                         Type = resultType.ToString(),
                     },
-                    BasicType.F32 => new EvaluateResponse()
+                    PrimitiveTypeKind.F32 => new EvaluateResponse()
                     {
                         Result = m.Get<float>(resultAddress).ToString(),
                         Type = resultType.ToString(),
                     },
-                    _ => throw new UnreachableException(),
+                    _ => throw new UnreachableException(w.Type.ToString()),
                 },
                 PointerType => new EvaluateResponse()
                 {
