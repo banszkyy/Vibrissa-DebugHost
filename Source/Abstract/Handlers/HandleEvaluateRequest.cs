@@ -131,7 +131,7 @@ partial class BytecodeDebugAdapterBase
             BytecodeGeneratorResult generated = CodeGeneratorForMain.Generate(compiled, new(MainGeneratorSettings.Default)
             {
                 IsExpression = true,
-            }, null, diagnostics);
+            }, diagnostics);
             if (diagnostics.HasErrors)
             {
                 return false;

@@ -119,7 +119,7 @@ partial class BytecodeDebugAdapter
         _generated = CodeGeneratorForMain.Generate(_compiled, new MainGeneratorSettings(MainGeneratorSettings.Default)
         {
             Optimizations = GeneratorOptimizationSettings.None,
-        }, null, diagnostics);
+        }, diagnostics);
         if (diagnostics.HasErrors)
         {
             Log.Trace($"Diagnostic errors");
